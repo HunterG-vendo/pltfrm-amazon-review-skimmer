@@ -12,6 +12,8 @@ US marketplace (amazon.com) only for now.
 
 Click the green **Code** button on this page, then **Download ZIP**. It has the extension, both guides, and the walkthrough video.
 
+PLTFRM team members can also get the ready-made zip, both guides, and the walkthrough video from the shared OneDrive folder: [PLTFRM Amazon Review Skimmer (OneDrive)](https://onepltfrm-my.sharepoint.com/:f:/p/hunter_garner/cgoN7_uzPsPGSpcaSW09iv9bEgUC6eWTnB1GKFZCWH1fUUPlgQ). The link works for anyone signed in with a PLTFRM account.
+
 ## Install (Mac and Windows, about two minutes)
 
 1. Unzip the download somewhere you will keep it, for example your Documents folder. Do not delete the folder after installing; Chrome loads the extension from it.
