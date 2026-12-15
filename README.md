@@ -10,7 +10,7 @@ US marketplace (amazon.com) only for now.
 
 ## Download
 
-Go to the **Releases** page and download `PLTFRM-Amazon-Review-Skimmer.zip`. It has the extension, both guides, and the walkthrough video. Or click **Code, Download ZIP** on this page.
+Click the green **Code** button on this page, then **Download ZIP**. It has the extension, both guides, and the walkthrough video.
 
 ## Install (Mac and Windows, about two minutes)
 
@@ -23,7 +23,7 @@ Go to the **Releases** page and download `PLTFRM-Amazon-Review-Skimmer.zip`. It 
 
 ## Updating
 
-Download the newest release, unzip it over the old folder (or into a new one), then click the refresh icon on the extension's card at `chrome://extensions`.
+Download the ZIP again, unzip it over the old folder (or into a new one), then click the refresh icon on the extension's card at `chrome://extensions`.
 
 ## Use
 
