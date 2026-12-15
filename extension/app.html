@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PLTFRM Amazon Review Skimmer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar glass glass-nav">
+    <div class="brand"><span class="brand-mark" data-icon="brand"></span>PLTFRM Amazon Review Skimmer <span class="tag" id="version"></span></div>
+    <div class="row">
+      <span class="help" id="selectorsInfo"></span>
+      <button class="btn btn-ghost" id="openBtn" title="Analyze an Excel file you already downloaded, without pulling again"><span data-icon="upload-simple"></span>Open Excel file</button>
+      <input type="file" id="fileInput" accept=".xlsx" class="hidden">
+      <button class="btn btn-ghost" id="checkBtn" title="Opens one review page to confirm you are signed in and the page can be read"><span data-icon="sign-in"></span>Check Amazon access</button>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <h1>Pull Amazon reviews into Excel</h1>
+      <p class="help" style="margin-top:4px">Paste ASINs, click Run, and get one workbook with every review Amazon shows, a summary per ASIN and a side-by-side comparison. US marketplace.</p>
+    </div>
+  </div>
+
+  <main class="grid">
+    <!-- Run settings -->
+    <section class="glass panel stack" aria-label="Run settings">
+      <div class="field">
+        <label class="label" for="asins">ASINs or Amazon links</label>
+        <textarea class="ctl" id="asins" spellcheck="false" placeholder="B0XXXXXXXX&#10;https://www.amazon.com/dp/B09B8V1LZ3&#10;One per line, or separated by commas or spaces"></textarea>
+        <div class="row between"><span class="help" id="asinCount">No ASINs yet</span><button class="btn btn-ghost" id="clearBtn" style="height:26px;padding:0 10px;font-size:12px"><span data-icon="trash"></span>Clear</button></div>
+        <div class="chips" id="asinChips"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Depth</span>
+        <div class="seg" role="group" aria-label="Depth" id="depthSeg">
+          <button type="button" data-v="quick">Quick</button>
+          <button type="button" data-v="standard">Standard</button>
+          <button type="button" data-v="deep">Deep</button>
+        </div>
+        <span class="help" id="depthHelp"></span>
+      </div>
+
+      <div class="field">
+        <span class="label">Pace</span>
+        <div class="seg" role="group" aria-label="Pace" id="paceSeg">
+          <button type="button" data-v="quick">Quick</button>
+          <button type="button" data-v="careful">Careful (recommended)</button>
+        </div>
+        <span class="help" id="paceHelp"></span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="label">File name label (optional)</label>
+        <input class="ctl" id="label" placeholder="Competitor set">
+        <span class="help" id="fileHelp"></span>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-primary btn-wide" id="runBtn"><span data-icon="play"></span>Run</button>
+        <button class="btn hidden" id="stopBtn"><span data-icon="stop"></span>Stop</button>
+      </div>
+
+      <details class="howto">
+        <summary>How it works</summary>
+        <ol>
+          <li>Sign into amazon.com in this Chrome profile first. A regular shopper account is best, not the one tied to Seller Central or Ads.</li>
+          <li>Run opens a separate Chrome window and loads each ASIN's review pages there. Leave it open; you can keep working in other windows.</li>
+          <li>Amazon shows at most 100 reviews per view, so the extension reads each star rating separately. Standard and Deep add more views to sample ASINs with thousands of reviews.</li>
+          <li>If Amazon asks you to sign in or complete a check, the run pauses. Do it in that window and click Resume.</li>
+          <li>The Excel file saves to your Downloads folder when the run ends.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- Status and results -->
+    <section class="stack" aria-label="Status and results">
+      <div class="glass panel" id="emptyState">
+        <div class="empty">
+          <span data-icon="brand"></span>
+          <strong>No run yet</strong>
+          <span>Paste ASINs on the left and click Run. Progress and results show here.</span>
+          <span>Already have a file? Drag a Review Skimmer Excel file anywhere on this page, or click Open Excel file, to analyze it without pulling again.</span>
+        </div>
+      </div>
+
+      <div class="notice hidden" id="pauseNotice" role="alert">
+        <span data-icon="warning-circle"></span>
+        <div class="stack" style="gap:8px;flex:1">
+          <div><div class="t" id="pauseTitle">Amazon needs you</div><div id="pauseText"></div></div>
+          <div class="row"><button class="btn btn-primary" id="resumeBtn"><span data-icon="arrow-clockwise"></span>Resume</button>
+            <button class="btn" id="showWinBtn">Show the Amazon window</button></div>
+        </div>
+      </div>
+
+      <div class="notice hidden" id="msgNotice" role="status"><span id="msgIcon" data-icon="info"></span><div><div class="t" id="msgTitle"></div><div id="msgText"></div></div></div>
+
+      <div class="glass panel stack hidden" id="progressPanel">
+        <div class="row between">
+          <div class="row"><span id="progIcon" data-icon="circle-notch" class="spin"></span><span class="section-title" id="progTitle">Running</span></div>
+          <span class="help num" id="progElapsed"></span>
+        </div>
+        <div class="bar"><div id="progBar"></div></div>
+        <div class="help" id="progText"></div>
+        <div class="stat-row">
+          <div class="stat"><div class="v" id="statAsins">0</div><div class="k">ASINs done</div></div>
+          <div class="stat"><div class="v" id="statReviews">0</div><div class="k">Reviews pulled</div></div>
+          <div class="stat"><div class="v" id="statPages">0</div><div class="k">Pages read</div></div>
+          <div class="stat"><div class="v" id="statIssues">0</div><div class="k">Issues</div></div>
+        </div>
+      </div>
+
+      <div class="glass hidden" id="resultsPanel">
+        <div class="row between panel" style="padding-bottom:12px">
+          <span class="section-title">Results</span>
+          <div class="row"><button class="btn btn-ghost hidden" id="clearRunBtn"><span data-icon="trash"></span>Clear results</button><button class="btn btn-primary" id="downloadBtn" disabled><span data-icon="download-simple"></span>Download Excel</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="dt">
+            <thead><tr><th class="l">ASIN</th><th class="l">Product</th><th>On Amazon</th><th>Pulled</th><th>Coverage</th><th>Avg rating</th><th>1-2 star</th><th class="l">Status</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <p class="help panel" style="padding-top:10px">Coverage is reviews pulled divided by written reviews Amazon lists. Avg rating is the average of the reviews pulled, so it can differ from Amazon's star average, which also counts ratings without text.</p>
+      </div>
+
+      <div class="glass hidden" id="insightPanel">
+        <div class="row between panel" style="padding-bottom:12px">
+          <div class="row"><span class="section-title">Insights</span><div class="seg" id="vTabs" role="group" aria-label="View"></div></div>
+          <div class="seg hidden" id="vAsins" role="group" aria-label="ASIN" style="max-width:100%;overflow-x:auto"></div>
+        </div>
+        <div class="panel" style="padding-top:4px" id="vBody"></div>
+      </div>
+
+      <details class="glass panel hidden" id="logPanel">
+        <summary>Run log <span class="tag" id="logCount">0</span></summary>
+        <div class="log" style="margin-top:12px">
+          <table class="dt"><thead><tr><th class="l">ASIN</th><th class="l">View</th><th>On Amazon</th><th>Loaded</th><th>New</th><th class="l">Status</th><th class="l">Note</th></tr></thead><tbody id="logBody"></tbody></table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script src="lib/icons.js"></script>
+  <script src="lib/selectors.js"></script>
+  <script src="lib/collector.js"></script>
+  <script src="lib/analyze.js"></script>
+  <script src="lib/xlsx.js"></script>
+  <script src="lib/workbook.js"></script>
+  <script src="lib/importer.js"></script>
+  <script src="lib/viewer.js"></script>
+  <script src="app.js"></script>
+  <div id="dropOverlay" class="hidden"><div><strong>Drop the Excel file to analyze it</strong><span>Works with files saved by PLTFRM Amazon Review Skimmer</span></div></div>
+</body>
+</html>

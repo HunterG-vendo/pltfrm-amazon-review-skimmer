@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "PLTFRM Amazon Review Skimmer",
+  "version": "1.2.1",
+  "description": "Paste ASINs and get every Amazon review Amazon shows in one Excel file, with a summary per ASIN. Built for the PLTFRM team.",
+  "action": { "default_title": "Open PLTFRM Amazon Review Skimmer", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://www.amazon.com/*"],
+  "minimum_chrome_version": "116"
+}
